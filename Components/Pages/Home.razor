@@ -1,0 +1,156 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using App5.Services
+@inject AuthenticationStateService AuthService
+@implements IDisposable
+
+<PageTitle>Home</PageTitle>
+
+<div class="home-wrapper">
+
+    <div class="home-hero">
+        <div class="hero-icon">🚀</div>
+        <h1>App 5</h1>
+        <p>State Management with Authentication Service</p>
+    </div>
+
+    <div class="status-card">
+        <div class="status-row">
+            <span class="status-label">Current Auth Status</span>
+            <div class="status-badge @(AuthService.IsAuthenticated ? "badge-auth" : "badge-unauth")">
+                @(AuthService.IsAuthenticated ? $"✅ Logged in as {AuthService.UserName}" : "❌ Not Authenticated")
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-cards">
+        <a href="/login" class="nav-card login-card">
+            <span class="card-icon">🔐</span>
+            <div>
+                <strong>Login</strong>
+                <p>Log in or out of your account</p>
+            </div>
+            <span class="arrow">→</span>
+        </a>
+
+        <a href="/userprofile" class="nav-card profile-card">
+            <span class="card-icon">👤</span>
+            <div>
+                <strong>User Profile</strong>
+                <p>View your profile details</p>
+            </div>
+            <span class="arrow">→</span>
+        </a>
+    </div>
+
+    <div class="info-card purple-card">
+        <span class="info-icon">🟣</span>
+        <div>
+            <strong>About This App</strong>
+            <p>Demonstrates singleton state management using AuthenticationStateService shared across multiple Blazor components</p>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    body { background: #0f172a !important; }
+
+    .home-wrapper {
+        max-width: 520px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font-family: 'Segoe UI', sans-serif;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .home-hero {
+        background: linear-gradient(135deg, #8b5cf6, #6366f1);
+        border-radius: 24px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        color: white;
+        box-shadow: 0 8px 32px rgba(139,92,246,0.35);
+    }
+    .hero-icon    { font-size: 3rem; }
+    .home-hero h1 { margin: 0.25rem 0; font-size: 2rem; font-weight: 800; }
+    .home-hero p  { margin: 0; opacity: 0.85; font-size: 0.9rem; }
+
+    .status-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 20px;
+        padding: 1.25rem 1.5rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .status-label { color: #94a3b8; font-size: 0.85rem; font-weight: 600; }
+
+    .status-badge {
+        border-radius: 10px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    .badge-auth   { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-unauth { background: rgba(239,68,68,0.15);  color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+
+    .nav-cards { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .nav-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .nav-card:hover { transform: translateX(4px); }
+
+    .login-card:hover   { border-color: #8b5cf6; }
+    .profile-card:hover { border-color: #0ea5e9; }
+
+    .card-icon { font-size: 1.75rem; flex-shrink: 0; }
+
+    .nav-card div { flex: 1; }
+    .nav-card strong { display: block; color: #f1f5f9; font-size: 1rem; margin-bottom: 0.2rem; }
+    .nav-card p { margin: 0; color: #64748b; font-size: 0.82rem; }
+
+    .arrow { color: #475569; font-size: 1.2rem; transition: color 0.2s; }
+    .nav-card:hover .arrow { color: #8b5cf6; }
+
+    .info-card {
+        border-radius: 14px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        border: 1px solid transparent;
+    }
+    .info-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+    .info-card strong { display: block; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .info-card p { margin: 0; font-size: 0.8rem; opacity: 0.8; }
+    .purple-card { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.25); color: #c4b5fd; }
+</style>
+
+@code {
+    protected override void OnInitialized()
+        => AuthService.OnChange += StateHasChanged;
+
+    public void Dispose()
+        => AuthService.OnChange -= StateHasChanged;
+}
